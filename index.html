@@ -222,6 +222,13 @@ svg text{font-size:13px;fill:var(--ink2);font-family:inherit}
 .chip[aria-pressed=true] .dot{box-shadow:0 0 0 2px #fff}
 .lnk{color:var(--acc);justify-content:center;font-size:15px;min-height:46px}
 .shots{display:flex;gap:10px;overflow-x:auto;padding:2px 0 14px}
+.vph{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin:0 0 6px}
+.vp{flex:none;width:100%;min-width:0;scroll-snap-align:center;border:0;padding:0;border-radius:14px;overflow:hidden;background:var(--fill)}
+.vp img{display:block;width:100%;height:min(52vh,460px);object-fit:contain}
+#shots-n{margin:2px 4px 14px;text-align:center}
+#sh-exp.viewing input:disabled,#sh-exp.viewing select:disabled{opacity:1;color:var(--ink);-webkit-text-fill-color:var(--ink)}
+#sh-exp.viewing .sp select,#sh-exp.viewing .sp input{background:none}
+#sh-exp.viewing .chip:disabled{opacity:1}
 .shot{position:relative;flex:none;width:86px;height:114px;border-radius:10px;overflow:hidden;background:var(--fill);border:0;padding:0}
 .shot img{width:100%;height:100%;object-fit:cover;display:block}
 .shot .rm{position:absolute;top:0;right:0;width:38px;height:38px;border:0;background:none;display:grid;place-items:center;padding:0}
@@ -247,9 +254,10 @@ svg text{font-size:13px;fill:var(--ink2);font-family:inherit}
 <div class="ov" id="ov" hidden></div>
 
 <section class="sheet" id="sh-exp" hidden role="dialog" aria-modal="true" aria-labelledby="exp-t">
-  <header><button class="tb" data-close>Cancelar</button><b id="exp-t">Nuevo gasto</b><button class="tb b" id="exp-save" disabled>Guardar</button></header>
+  <header><button class="tb" data-close id="exp-left">Cancelar</button><b id="exp-t">Nuevo gasto</b><span><button class="tb b" id="exp-save" disabled>Guardar</button><button class="tb b" id="exp-edit" hidden>Editar</button></span></header>
   <div class="body">
     <div class="shots" id="shots"></div>
+    <p class="note" id="shots-n" hidden></p>
     <input type="file" id="cam" class="vh" accept="image/*" capture="environment" tabindex="-1">
     <input type="file" id="pick" class="vh" accept="image/*,application/pdf" multiple tabindex="-1">
     <div class="reading" id="reading" hidden><span class="spin" id="read-spin"></span><span id="read-txt"></span><button class="tb" id="read-stop">Parar</button></div>
@@ -572,18 +580,31 @@ const errMsg=e=>({quota_exceeded:'La base de datos está llena. Borra tickets an
 /* ---------- formulario de gasto ---------- */
 let FM=null,readCtl=null,saving=false;
 const defDate=()=>S.sel===CUR?todayS():S.sel+'-01';
-function openExp(x){if(!x&&S.canWrite===false)return;if(!x&&!S.me){openWho();return}readCtl?.abort();readCtl=null;
- FM=x?{id:x.id,m0:x.month,userId:x.userId,createdAt:x.createdAt,atts:(x.atts||[]).map(a=>({id:a.id})),removed:[],dirty:{},changed:false,ro:S.canWrite===false||!(S.admin||x.userId===S.me)}:{id:null,atts:[],removed:[],dirty:{},changed:false,ro:false};
+function openExp(x,edit){if(!x&&S.canWrite===false)return;if(!x&&!S.me){openWho();return}readCtl?.abort();readCtl=null;
+ const canEdit=!x||(S.canWrite!==false&&(S.admin||x.userId===S.me));
+ FM=x?{id:x.id,m0:x.month,x,userId:x.userId,createdAt:x.createdAt,atts:(x.atts||[]).map(a=>({id:a.id})),removed:[],dirty:{},changed:false,canEdit,view:!(edit&&canEdit)}:{id:null,atts:[],removed:[],dirty:{},changed:false,canEdit:true,view:false};
  const sp=x?.splits||[];FM.mode=sp.length>1?'split':'one';FM.env=sp.length===1?sp[0].e:null;FM.splits=sp.length>1?sp.map(s=>({e:s.e,c:s.c})):[];
  $('#f-total').value=x?num(x.totalC):'';$('#f-shop').value=x?.merchant||'';$('#f-date').value=x?.date||defDate();$('#f-note').value=x?.note||'';
- $('#exp-t').textContent=x?(FM.ro?'Gasto':'Editar gasto'):'Nuevo gasto';$('#exp-del').hidden=!x||FM.ro;$('#exp-save').hidden=FM.ro;
- for(const id of['f-total','f-shop','f-date','f-note'])$('#'+id).disabled=FM.ro;$('#f-splitbtn').hidden=FM.ro;
  $('#f-who').textContent=x?`Apuntado por ${nameOf(x.userId)}${x.updatedAt&&x.updatedAt-(x.createdAt||0)>60000?' · editado':''}`:'';
  const shops=new Set();for(const m of S.months.keys())for(const e of exps(m))if(e.merchant)shops.add(e.merchant.trim());$('#shops').innerHTML=[...shops].slice(0,200).map(s=>`<option value="${esc(s)}">`).join('');
- reading(null);rShots();rChips();rSplit();validate();openSheet('sh-exp');if(!x)setTimeout(()=>{if(!FM.atts.length)$('#f-total').focus({preventScroll:true})},60)}
-async function closeExp(){if(FM&&FM.changed&&!FM.ro&&!saving){if(!(await ask('¿Descartar el gasto?','Se perderán los cambios.','Descartar',true)))return}readCtl?.abort();readCtl=null;for(const a of FM?.atts||[])if(a.blob&&a.url)URL.revokeObjectURL(a.url);closeSheet('sh-exp');FM=null}
-function rShots(){const box=$('#shots');box.innerHTML=FM.atts.map((a,i)=>`<span class="shot"><img src="${esc(aUrl(a))}"${dA(a)} alt="Foto ${i+1} del ticket" data-shot="${i}">${FM.ro?'':`<button class="rm" data-rm="${i}" aria-label="Quitar foto"><i>${ic('x',16)}</i></button>`}</span>`).join('')+(FM.ro?'':`<label class="add" for="cam">${ic('cam',26)}<span>Cámara</span></label><label class="add" for="pick">${ic('img',26)}<span>Fotos o PDF</span></label>`);box.hidden=FM.ro&&!FM.atts.length;hydrate()}
-function rChips(){const m=($('#f-date').value||defDate()).slice(0,7);let L=envsFor(m);if(FM.env&&!L.find(e=>e.id===FM.env)&&S.envs.get(FM.env))L=[...L,S.envs.get(FM.env)];
+ reading(null);applyMode();openSheet('sh-exp');$('#sh-exp .body').scrollTop=0;if(!x)setTimeout(()=>{if(FM&&!FM.atts.length)$('#f-total').focus({preventScroll:true})},60)}
+function applyMode(){const v=FM.view,x=FM.x;FM.ro=v;
+ $('#exp-t').textContent=v?'Gasto':FM.id?'Editar gasto':'Nuevo gasto';$('#exp-left').textContent=v?'Cerrar':'Cancelar';
+ $('#exp-save').hidden=v;$('#exp-edit').hidden=!v||!FM.canEdit;$('#exp-del').hidden=v||!FM.id;$('#f-splitbtn').hidden=v;
+ for(const id of['f-total','f-shop','f-date','f-note'])$('#'+id).disabled=v;
+ if(x&&!FM.changed)$('#f-total').value=v?eur(x.totalC):num(x.totalC);
+ $('#f-note').closest('.field').hidden=v&&!$('#f-note').value;$('#f-shop').closest('.field').hidden=v&&!$('#f-shop').value;
+ $('#sh-exp').classList.toggle('viewing',v);rShots();rChips();rSplit();validate()}
+function editExp(){if(!FM?.canEdit)return;FM.view=false;applyMode()}
+async function closeExp(){if(!FM)return closeSheet('sh-exp');
+ if(FM.changed&&!FM.view&&!saving){if(!(await ask(FM.id?'¿Descartar los cambios?':'¿Descartar el gasto?','Se perderán los cambios.','Descartar',true)))return}
+ readCtl?.abort();readCtl=null;for(const a of FM.atts||[])if(a.blob&&a.url)URL.revokeObjectURL(a.url);
+ if(FM.id&&!FM.view){openExp(S.months.get(FM.m0)?.get(FM.id)||FM.x);return}
+ closeSheet('sh-exp');FM=null}
+function rShots(){const box=$('#shots'),n=$('#shots-n');
+ if(FM.view){box.className='vph';box.innerHTML=FM.atts.map((a,i)=>`<button type="button" class="vp" data-shot="${i}" aria-label="Ampliar foto ${i+1} del ticket"><img src="${esc(aUrl(a))}"${dA(a)} alt="Foto ${i+1} del ticket"></button>`).join('');box.hidden=!FM.atts.length;n.hidden=false;n.textContent=FM.atts.length>1?`${FM.atts.length} fotos: desliza para verlas y toca una para ampliarla.`:FM.atts.length?'Toca la foto para ampliarla.':'Este gasto no tiene foto del ticket.';hydrate();return}
+ box.className='shots';n.hidden=true;box.innerHTML=FM.atts.map((a,i)=>`<span class="shot"><img src="${esc(aUrl(a))}"${dA(a)} alt="Foto ${i+1} del ticket" data-shot="${i}">${FM.ro?'':`<button class="rm" data-rm="${i}" aria-label="Quitar foto"><i>${ic('x',16)}</i></button>`}</span>`).join('')+(FM.ro?'':`<label class="add" for="cam">${ic('cam',26)}<span>Cámara</span></label><label class="add" for="pick">${ic('img',26)}<span>Fotos o PDF</span></label>`);box.hidden=FM.ro&&!FM.atts.length;hydrate()}
+function rChips(){const m=($('#f-date').value||defDate()).slice(0,7);let L=envsFor(m);if(FM.env&&!L.find(e=>e.id===FM.env)&&S.envs.get(FM.env))L=[...L,S.envs.get(FM.env)];if(FM.view)L=L.filter(e=>e.id===FM.env);
  $('#f-envs').innerHTML=L.length?L.map(e=>`<button type="button" class="chip k${e.color??9}" data-chip="${esc(e.id)}" aria-pressed="${FM.env===e.id}" ${FM.ro?'disabled':''}><span class="dot"></span>${esc(e.name)}</button>`).join(''):'<span class="sub">No hay sobres activos en ese mes.</span>'}
 function envOpts(sel,m){let L=envsFor(m);if(sel&&!L.find(e=>e.id===sel)&&S.envs.get(sel))L=[...L,S.envs.get(sel)];return'<option value="">Elige sobre</option>'+L.map(e=>`<option value="${esc(e.id)}" ${e.id===sel?'selected':''}>${esc(e.name)}</option>`).join('')}
 function rSplit(){const box=$('#f-split'),sp=FM.mode==='split';box.hidden=!sp;$('#f-envs').hidden=sp;$('#f-splitbtn').textContent=sp?'Usar un solo sobre':'Dividir entre varios sobres';if(!sp)return;const m=($('#f-date').value||defDate()).slice(0,7);
@@ -739,7 +760,7 @@ document.addEventListener('click',e=>{const t=e.target;const tp=t.closest?.('[da
  if(t.closest('#addBtn'))return openExp(null);
  if(el=t.closest('[data-env]'))return(S.openEnv=el.dataset.env,rEnvSheet(),openSheet('sh-env'));
  if(el=t.closest('[data-x]')){const x=findX(el.dataset.x);if(x){if(stack.includes('sh-env'))closeSheet('sh-env');openExp(x)}return}
- if(el=t.closest('[data-tile]')){const x=findX(el.dataset.tile);if(x)openViewer(x);return}
+ if(el=t.closest('[data-tile]')){const x=findX(el.dataset.tile);if(x)openExp(x);return}
  if(el=t.closest('[data-person]')){S.person=el.dataset.person;return rGastos()}
  if(el=t.closest('#tk-range button')){S.tR=el.dataset.r;for(const b of $$('#tk-range button'))b.setAttribute('aria-pressed',b===el);return rTickets()}
  if(el=t.closest('#r-range button')){S.rR=el.dataset.r;return rInformes()}
@@ -770,7 +791,7 @@ $('#f-split').addEventListener('change',e=>{const s=e.target.closest('.sp-e');if
 $('#f-split').addEventListener('input',e=>{const s=e.target.closest('.sp-c');if(s){const v=parseAmt(s.value);FM.splits[+s.closest('.sp').dataset.i].c=v>0?v:0;mark('env');validate()}});
 for(const id of['cam','pick'])$('#'+id).addEventListener('change',e=>{const fs=[...e.target.files];e.target.value='';addFiles(fs)});
 $('#read-stop').onclick=()=>{readCtl?.abort();readCtl=null;reading(null)};
-$('#exp-save').onclick=saveExp;$('#exp-del').onclick=delExp;$('#ed-save').onclick=saveEnv;$('#ed-arch').onclick=archEnv;
+$('#exp-save').onclick=saveExp;$('#exp-edit').onclick=editExp;$('#exp-del').onclick=delExp;$('#ed-save').onclick=saveEnv;$('#ed-arch').onclick=archEnv;
 $('#x-xm').onclick=()=>exportXlsx(false);$('#x-xy').onclick=()=>exportXlsx(true);$('#x-pdf').onclick=exportPdf;
 $('#v-close').onclick=()=>{$('#viewer').hidden=true};$('#v-prev').onclick=()=>vGo(-1);$('#v-next').onclick=()=>vGo(1);$('#v-imgs').addEventListener('scroll',vCount,{passive:true});
 $('#v-open').onclick=()=>{const x=VW?.x;$('#viewer').hidden=true;if(x)openExp(x)};

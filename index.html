@@ -337,9 +337,12 @@ svg text{font-size:13px;fill:var(--ink2);font-family:inherit}
   <div class="body">
     <p class="txt" id="who-p" style="padding:0 4px 14px"></p>
     <div class="group" id="who-list"></div>
-    <div class="gh" id="who-h">¿Eres nuevo? Escribe tu nombre</div>
-    <div class="group"><div class="field"><label for="who-name">Tu nombre</label><input id="who-name" maxlength="30" autocomplete="given-name" enterkeyhint="done" placeholder="Escribe tu nombre"></div></div>
-    <button class="btn" id="who-add" style="margin-top:12px">Guardar mi nombre</button>
+    <button class="btn s" id="who-new" style="margin-top:14px">Añadir usuario</button>
+    <div id="who-form" hidden>
+      <div class="gh">Nuevo usuario</div>
+      <div class="group"><div class="field"><label for="who-name">Nombre</label><input id="who-name" maxlength="30" autocomplete="off" enterkeyhint="done" placeholder="Escribe el nombre"></div></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px"><button class="btn s" id="who-cancel">Cancelar</button><button class="btn" id="who-add">Guardar</button></div>
+    </div>
   </div>
 </section>
 <style>
@@ -694,10 +697,13 @@ async function restoreEnv(id){const e=S.envs.get(id);if(!e)return;try{await db.d
 async function moveEnv(id,d){const L=envList(false),i=L.findIndex(e=>e.id===id),j=i+d;if(i<0||j<0||j>=L.length)return;try{const a=L[i],b=L[j];const oa=a.order??i,ob=b.order??j;await db.doc('envelopes/'+a.id).update({order:ob===oa?oa+d:ob});await db.doc('envelopes/'+b.id).update({order:oa})}catch(er){toast(errMsg(er))}}
 
 /* ---------- quién soy ---------- */
-function rWho(){const L=[...S.people].sort((a,b)=>String(a[1].name).localeCompare(b[1].name));const has=L.length>0;$('#who-list').hidden=!has;$('#who-h').hidden=!has;$('#who-p').textContent=has?'Toca tu nombre en la lista. Los gastos que apuntes desde este móvil quedarán a tu nombre.':'Escribe tu nombre y pulsa «Guardar mi nombre». Los gastos que apuntes desde este móvil quedarán a tu nombre.';$('#who-list').innerHTML=L.map(([id,p])=>`<button class="row" data-who="${esc(id)}"><span style="flex:1">${esc(p.name)}</span>${id===S.me?'<span class="sub">Eres tú</span>':''}</button>`).join('');$('#who-x').hidden=!S.me}
-function openWho(){rWho();openSheet('sh-who')}
+function rWho(){const L=[...S.people].sort((a,b)=>String(a[1].name).localeCompare(b[1].name));const has=L.length>0;$('#who-list').hidden=!has;
+ $('#who-p').textContent=has?'Toca tu nombre. Los gastos que apuntes desde este móvil quedarán a tu nombre.':'Todavía no hay usuarios. Pulsa «Añadir usuario» para crear el primero.';
+ $('#who-list').innerHTML=L.map(([id,p])=>`<button class="row" data-who="${esc(id)}"><span style="flex:1">${esc(p.name)}</span>${id===S.me?'<span class="sub">Eres tú</span>':''}</button>`).join('');$('#who-x').hidden=!S.me}
+function whoForm(show){$('#who-form').hidden=!show;$('#who-new').hidden=show;if(show){$('#who-name').value='';setTimeout(()=>$('#who-name').focus(),50)}}
+function openWho(){whoForm(false);rWho();openSheet('sh-who')}
 function setMe(id){S.me=id;LS.set('sobres.yo',id);closeSheet('sh-who');queue();toast('Hola, '+nameOf(id))}
-async function addMe(){const n=$('#who-name').value.trim().slice(0,30);if(!n){$('#who-name').focus();return}const ex=[...S.people].find(([,p])=>norm(p.name)===norm(n));if(ex)return setMe(ex[0]);const id=uid();try{await db.doc('people/'+id).set({name:n});$('#who-name').value='';setMe(id)}catch(e){toast(errMsg(e))}}
+async function addMe(){const n=$('#who-name').value.trim().slice(0,30);if(!n){$('#who-name').focus();return}if([...S.people].some(([,p])=>norm(p.name)===norm(n))){toast('Ese usuario ya está en la lista');whoForm(false);return}const b=$('#who-add');b.disabled=true;try{await db.doc('people/'+uid()).set({name:n});whoForm(false);rWho();toast(n+' añadido. Toca tu nombre para entrar.')}catch(e){toast(errMsg(e))}finally{b.disabled=false}}
 function myLink(){const k=(location.hash.match(KEYRX)||[])[0]||LS.get('sobres.k')||'';return location.origin+location.pathname+k}
 async function copyLink(){try{await navigator.clipboard.writeText(myLink());toast(S.admin?'Enlace de administrador copiado. No lo compartas.':'Enlace familiar copiado')}catch{toast('No se ha podido copiar el enlace')}}
 
@@ -799,7 +805,7 @@ $('#v-open').onclick=()=>{const x=VW?.x;$('#viewer').hidden=true;if(x)openExp(x)
 /* ---------- arranque ---------- */
 S.view='sobres';S.me=LS.get('sobres.yo');
 render();
-$('#who-add').onclick=addMe;$('#who-name').addEventListener('keydown',e=>{if(e.key==='Enter')addMe()});
+$('#who-add').onclick=addMe;$('#who-new').onclick=()=>whoForm(true);$('#who-cancel').onclick=()=>whoForm(false);$('#who-name').addEventListener('keydown',e=>{if(e.key==='Enter')addMe()});
 function showGate(msg){$('#gate').hidden=false;$('#gate-err').textContent=msg||'';$('#hero').innerHTML='<div class="sub">Sin acceso</div><div class="big">—</div>'}
 async function signIn(link){const m=String(link||'').match(KEYRX);if(!m)return null;const{data,error}=await sb.auth.signInWithPassword({email:m[1]==='a'?CFG.admin:CFG.familia,password:m[2]});if(error||!data?.session)return null;LS.set('sobres.k','#'+m[1]+'-'+m[2]);return data.session}
 function enter(session){$('#gate').hidden=true;S.admin=session.user.email===CFG.admin;S.canWrite=true;db=mkDB(sb);assets=ST;

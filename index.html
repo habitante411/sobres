@@ -67,6 +67,11 @@ h2{font-size:20px;line-height:1.2;font-weight:700;margin:0 0 4px}
 .kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:16px;padding-top:14px;border-top:.5px solid var(--sep)}
 .kpi span{display:block;font-size:13px;color:var(--ink2)}.kpi b{display:block;font-size:19px;font-variant-numeric:tabular-nums}
 .gh{font-size:13px;color:var(--ink2);margin:22px 16px 6px}
+.acc{display:block;width:100%;text-align:left;border:0;color:var(--ink);background:var(--card);border-radius:16px;padding:14px 18px;margin:0 0 8px}
+.acc .at{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-weight:600}
+.acc .at b{font-size:22px;font-variant-numeric:tabular-nums}
+.acc .sub b{color:var(--ink);font-weight:600}
+.acc .go{display:block;color:var(--acc);font-size:15px;margin-top:6px}
 .group{background:var(--card);border-radius:12px;overflow:hidden;margin:0 0 8px}
 .row{display:flex;align-items:center;gap:12px;width:100%;padding:12px 16px;border:0;background:none;text-align:left;position:relative;color:var(--ink)}
 .row+.row::before{content:"";position:absolute;top:0;left:16px;right:0;border-top:.5px solid var(--sep)}
@@ -84,6 +89,7 @@ h2{font-size:20px;line-height:1.2;font-weight:700;margin:0 0 4px}
 <section id="v-sobres" class="view">
   <h1>Sobres</h1>
   <div class="hero" id="hero"><div class="sub">Conectando…</div><div class="big">—</div></div>
+  <button class="acc" id="acc" data-goacc hidden></button>
   <div class="gh" id="envhead">Sobres del mes</div>
   <div class="group" id="envs"></div>
 </section>
@@ -133,7 +139,7 @@ h2{font-size:20px;line-height:1.2;font-weight:700;margin:0 0 4px}
 .card{background:var(--card);border-radius:16px;padding:18px 16px;margin:0 0 14px}
 .card>.sub{margin:0 0 14px}
 .ks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 16px}
-.ks span{display:block;font-size:13px;color:var(--ink2)}.ks b{display:block;font-size:22px;font-variant-numeric:tabular-nums;line-height:1.2}
+.ks span{display:block;font-size:13px;color:var(--ink2)}.ks b{display:block;font-size:clamp(16px,4.6vw,22px);font-variant-numeric:tabular-nums;line-height:1.2;white-space:nowrap}
 svg.ch{display:block;width:100%;overflow:visible}
 svg text{font-size:13px;fill:var(--ink2);font-family:inherit}
 .dw{display:flex;flex-wrap:wrap;gap:18px;align-items:center}
@@ -155,23 +161,33 @@ svg text{font-size:13px;fill:var(--ink2);font-family:inherit}
 .sel{width:100%;min-height:44px;border:0;border-radius:10px;background:var(--fill);padding:0 12px;font-size:17px;margin:0 0 12px}
 .note{font-size:13px;color:var(--ink2);margin:10px 0 0}
 .xb{display:grid;gap:10px}
+.ct{font-size:15px;font-weight:600;margin:6px 0 4px}
+.lgd{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--ink2);margin:8px 0 4px}
+.lgd span{display:inline-flex;align-items:center;gap:6px}.lgd i{display:inline-block;width:16px;height:4px;border-radius:2px}
+.pr{display:grid;gap:3px}.ht .b2{background:var(--ink2);opacity:.45}
 </style>
 <section id="v-informes" class="view" hidden>
   <h1>Informes</h1>
+  <div class="fl" id="r-per" role="group" aria-label="Periodo"></div>
+  <p class="sub" id="r-lab" style="margin:0 4px 14px"></p>
   <div class="card" id="r-save"></div>
-  <div class="seg" id="r-range"><button data-r="m" aria-pressed="true">Mes</button><button data-r="y" aria-pressed="false">12 meses</button></div>
-  <div class="card" id="r-donut"></div>
-  <div class="card" id="r-people"></div>
-  <div class="card" id="r-shops"></div>
-  <div class="card" id="r-bvr"></div>
+  <div class="card" id="r-acc"></div>
   <div class="card" id="r-best"></div>
   <div class="card" id="r-evo">
     <h2 id="evo-t">Evolución de un sobre</h2>
     <div class="sub" id="evo-s"></div>
     <select class="sel" id="evo-env" aria-label="Sobre a mostrar"></select>
-    <svg class="ch" id="evo-svg" height="210" role="img" aria-label="Gasto mensual del sobre frente a su presupuesto"></svg>
-    <p class="note">Línea continua: gastado. Línea discontinua: presupuesto.</p>
+    <div class="ct">Ahorro acumulado del sobre</div>
+    <svg class="ch" id="evo-acc" height="200" role="img" aria-label="Ahorro acumulado del sobre mes a mes"></svg>
+    <div class="lgd" id="evo-lg"></div>
+    <div class="ct">Gastado frente a presupuesto</div>
+    <svg class="ch" id="evo-svg" height="200" role="img" aria-label="Gasto mensual del sobre frente a su presupuesto"></svg>
+    <p class="note" id="evo-n">Línea continua: gastado. Línea discontinua: presupuesto.</p>
   </div>
+  <div class="card" id="r-donut"></div>
+  <div class="card" id="r-bvr"></div>
+  <div class="card" id="r-people"></div>
+  <div class="card" id="r-shops"></div>
   <div class="card" id="r-export">
     <h2>Exportar</h2>
     <div class="sub" id="x-sub">Movimientos en Excel y resumen del mes en PDF.</div>
@@ -405,14 +421,19 @@ const LS={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v)
 /* ---------- capa de datos: Supabase con la misma forma que antes ---------- */
 const dbErr=e=>({code:(e?.code==='42501'||/row-level security|permission/i.test(e?.message||''))?'invalid_argument':'unavailable',message:e?.message});
 const deep=(a,b)=>{for(const k in b){if(b[k]&&typeof b[k]==='object'&&!Array.isArray(b[k])&&a[k]&&typeof a[k]==='object'&&!Array.isArray(a[k]))deep(a[k],b[k]);else a[k]=b[k]}return a};
-function mkDB(sb){const subs=new Map();
+function mkDB(sb){const subs=new Map(),pfx=new Map();let hiddenAt=0;
  const snapOf=c=>{const s=subs.get(c);const docs=[...s.map].map(([id,d])=>({id,exists:true,data:()=>d,metadata:{fromCache:!s.ok}}));return{docs,size:docs.length,empty:!docs.length,metadata:{fromCache:!s.ok,hasPendingWrites:false}}};
  const emit=c=>{const s=subs.get(c);if(s)for(const cb of[...s.cbs])cb(snapOf(c))};
  async function fetchColl(c){const out=new Map();for(let from=0;;from+=1000){const{data,error}=await sb.from('docs').select('path,data').eq('coll',c).range(from,from+999);if(error)throw dbErr(error);for(const r of data)out.set(r.path.slice(c.length+1),r.data);if(data.length<1000)break}return out}
  async function refresh(c){const s=subs.get(c);if(!s)return;try{const m=await fetchColl(c);if(subs.get(c)!==s)return;s.map=m;s.ok=true;emit(c)}catch(e){for(const f of[...s.errs])f(e)}}
- sb.channel('docs-cambios').on('postgres_changes',{event:'*',schema:'public',table:'docs'},p=>{const r=p.eventType==='DELETE'?p.old:p.new;if(!r?.path)return;const i=r.path.lastIndexOf('/');const s=subs.get(r.path.slice(0,i));if(!s)return;const id=r.path.slice(i+1);if(p.eventType==='DELETE')s.map.delete(id);else if(r.data)s.map.set(id,r.data);emit(r.path.slice(0,i))}).subscribe();
- document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')for(const c of subs.keys())refresh(c)});
- function doc(path){const i=path.lastIndexOf('/'),c=path.slice(0,i),id=path.slice(i+1);const local=d=>{const s=subs.get(c);if(!s)return;if(d===undefined)s.map.delete(id);else s.map.set(id,d);emit(c)};
+ async function fetchPrefix(pf){const out=new Map();for(let from=0;;from+=1000){const{data,error}=await sb.from('docs').select('path,data').like('path',pf+'%').order('path').range(from,from+999);if(error)throw dbErr(error);for(const r of data)out.set(r.path,r.data);if(data.length<1000)break}return out}
+ const emitP=path=>{for(const[pf,w]of pfx)if(path.startsWith(pf))for(const cb of[...w.cbs])cb(w.map,w.ok)};
+ const setP=(path,d)=>{for(const[pf,w]of pfx)if(path.startsWith(pf)){if(d===undefined)w.map.delete(path);else w.map.set(path,d)}};
+ async function refreshP(pf){const w=pfx.get(pf);if(!w)return;try{const m=await fetchPrefix(pf);if(pfx.get(pf)!==w)return;w.map=m;w.ok=true;for(const cb of[...w.cbs])cb(w.map,true)}catch(e){for(const f of[...w.errs])f(e)}}
+ function watchPrefix(pf,cb,err){let w=pfx.get(pf);if(!w){w={map:new Map(),cbs:new Set(),errs:new Set(),ok:false};pfx.set(pf,w);refreshP(pf)}else if(w.ok)setTimeout(()=>cb(w.map,true));w.cbs.add(cb);if(err)w.errs.add(err);return()=>{w.cbs.delete(cb);if(err)w.errs.delete(err);if(!w.cbs.size)pfx.delete(pf)}}
+ sb.channel('docs-cambios').on('postgres_changes',{event:'*',schema:'public',table:'docs'},p=>{const r=p.eventType==='DELETE'?p.old:p.new;if(!r?.path)return;if([...pfx.keys()].some(pf=>r.path.startsWith(pf))){setP(r.path,p.eventType==='DELETE'?undefined:r.data);emitP(r.path)}const i=r.path.lastIndexOf('/');const s=subs.get(r.path.slice(0,i));if(!s)return;const id=r.path.slice(i+1);if(p.eventType==='DELETE')s.map.delete(id);else if(r.data)s.map.set(id,r.data);emit(r.path.slice(0,i))}).subscribe();
+ document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){hiddenAt=Date.now();return}for(const c of subs.keys())refresh(c);if(Date.now()-hiddenAt>60000)for(const pf of pfx.keys())refreshP(pf)});
+ function doc(path){const i=path.lastIndexOf('/'),c=path.slice(0,i),id=path.slice(i+1);const local=d=>{setP(path,d);emitP(path);const s=subs.get(c);if(!s)return;if(d===undefined)s.map.delete(id);else s.map.set(id,d);emit(c)};
   return{id,path,
    async get(){const{data,error}=await sb.from('docs').select('data').eq('path',path).maybeSingle();if(error)throw dbErr(error);return{id,exists:!!data,data:()=>data?.data,metadata:{fromCache:false}}},
    async set(d){const v=JSON.parse(JSON.stringify(d));const{error}=await sb.from('docs').upsert({path,coll:c,data:v,updated_at:new Date().toISOString()});if(error)throw dbErr(error);local(v)},
@@ -421,7 +442,7 @@ function mkDB(sb){const subs=new Map();
  function collection(c){return{path:c,doc:id=>doc(c+'/'+(id||uid())),
    async get(){const m=await fetchColl(c);return{docs:[...m].map(([id,d])=>({id,exists:true,data:()=>d}))}},
    onSnapshot(cb,err){let s=subs.get(c);if(!s){s={map:new Map(),cbs:new Set(),errs:new Set(),ok:false};subs.set(c,s);refresh(c)}else if(s.ok)setTimeout(()=>cb(snapOf(c)));s.cbs.add(cb);if(err)s.errs.add(err);return()=>{s.cbs.delete(cb);if(err)s.errs.delete(err);if(!s.cbs.size)subs.delete(c)}}}}
- return{doc,collection}}
+ return{doc,collection,watchPrefix}}
 const BLANK='data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
 const URLS=new Map();
 const ST={async upload(blob){const path=`t/${CUR}/${uid()}.jpg`;const{error}=await sb.storage.from('tickets').upload(path,blob,{contentType:'image/jpeg',upsert:false});if(error)throw{code:'upload',message:error.message};return{id:path}},
@@ -446,9 +467,9 @@ const nameOf=id=>S.people.get(id)?.name||(id&&id===S.me?'Tú':'Alguien');
 
 /* ---------- datos ---------- */
 let rq=0;const queue=()=>{if(!rq)rq=setTimeout(()=>{rq=0;render()},16)};
-function subMonth(m){const t=setTimeout(()=>{if(!S.loaded.has(m)){S.slow=true;queue()}},10000);const u=db.collection('months/'+m+'/expenses').onSnapshot(s=>{const mp=new Map();for(const d of s.docs){const v=d.data();if(v)mp.set(d.id,{...v,id:d.id,month:v.month||m})}S.months.set(m,mp);if(!s.metadata.fromCache){S.loaded.add(m);clearTimeout(t);S.slow=false}queue()},e=>{clearTimeout(t);S.err=e?.code||'unavailable';queue()});S.subs.set(m,{u,t})}
-function ensureSubs(){if(!db)return;const want=new Set([CUR]);for(let i=0;i<12;i++){const m=addM(S.sel,-i);if(m<=CUR)want.add(m)}for(const m of want)if(!S.subs.has(m))subMonth(m);for(const[m,o]of S.subs)if(!want.has(m)){o.u();clearTimeout(o.t);S.subs.delete(m);S.months.delete(m);S.loaded.delete(m)}}
-async function loadMonths(ms){for(const m of ms){if(S.subs.has(m))continue;const s=await db.collection('months/'+m+'/expenses').get();const mp=new Map();for(const d of s.docs){const v=d.data();if(v)mp.set(d.id,{...v,id:d.id,month:v.month||m})}S.months.set(m,mp)}SC=new Map()}
+function onExpenses(map,ok){const M=new Map();for(const[path,d]of map){const q=path.split('/');if(q.length!==4||q[2]!=='expenses'||!d)continue;let mm=M.get(q[1]);if(!mm)M.set(q[1],mm=new Map());mm.set(q[3],{...d,id:q[3],month:d.month||q[1]})}S.months=M;if(ok){S.expLoaded=true;S.slow=false}queue()}
+function ensureSubs(){}
+async function loadMonths(){}
 
 /* ---------- render ---------- */
 function render(){SC=new Map();const f=firstMonth();$('#mlabel').textContent=mName(S.sel);$('#mprev').disabled=S.sel<=f;$('#mnext').disabled=S.sel>=CUR;$('#mnow').hidden=S.sel===CUR;
@@ -474,6 +495,10 @@ function rSobres(){const st=stats(S.sel),isCur=S.sel===CUR,h=$('#hero');
  <div class="kpis"><div class="kpi"><span>Sin gastar en sobres</span><b class="pos">${eur(st.sv)}</b></div><div class="kpi"><span>Excedido</span><b class="${st.ov?'neg':''}">${eur(st.ov)}</b></div><div class="kpi"><span>Gastos</span><b>${st.n}</b></div></div>`
  :`<div class="sub">${st.net>=0?'Ahorro del mes':'Déficit del mes'}</div><div class="big ${st.net<0?'neg':'pos'}">${eurS(st.net)}</div><div class="sub">Gastado ${eur(st.G)} de ${eur(st.B)} presupuestados</div><div class="meter" role="img" aria-label="Gasto por sobre sobre el total presupuestado">${seg}</div>
  <div class="kpis"><div class="kpi"><span>Ahorrado en sobres</span><b class="pos">${eur(st.sv)}</b></div><div class="kpi"><span>Excedido</span><b class="${st.ov?'neg':''}">${eur(st.ov)}</b></div><div class="kpi"><span>Gastos</span><b>${st.n}</b></div></div>`;
+ {const f=firstMonth(),upto=isCur?addM(CUR,-1):S.sel,cl=[];for(let m=f;m<=upto;m=addM(m,1))cl.push(m);const acc=cl.reduce((a,m)=>a+stats(m).net,0),nm=`${cl.length} ${cl.length===1?'mes cerrado':'meses cerrados'} desde ${mLow(f)} de ${f.slice(0,4)}`,A=$('#acc');A.hidden=false;
+  A.innerHTML=isCur?(cl.length?`<span class="at"><span>Ahorro acumulado</span><b class="${acc<0?'neg':'pos'}">${eurS(acc)}</b></span><span class="sub">${nm}. Contando este mes (provisional): <b>${eurS(acc+st.net)}</b></span>`:`<span class="at"><span>Ahorro acumulado</span><b>${eur(0)}</b></span><span class="sub">Empezará a sumar cuando cierre ${mLow(CUR)}. Este mes va con <b>${eurS(st.net)}</b> (provisional).</span>`)
+  :`<span class="at"><span>Acumulado hasta ${mLow(S.sel)}</span><b class="${acc<0?'neg':'pos'}">${eurS(acc)}</b></span><span class="sub">${nm}.</span>`;
+  A.insertAdjacentHTML('beforeend','<span class="go">Ver la evolución ›</span>')}
  $('#envhead').textContent=isCur?'Sobres del mes':'Sobres de '+mLow(S.sel);
  $('#envs').innerHTML=st.rows.map(r=>{const p=r.b?r.g/r.b:(r.g?2:0),over=r.g>r.b;const w=Math.min(100,p*100);
   const right=over?`<span class="lf neg">−${eur(r.g-r.b)}</span>`:`<span class="lf">${eur(r.d)}</span>`;
@@ -507,19 +532,18 @@ const nice=v=>{if(v<=0)return 1;const p=10**Math.floor(Math.log10(v)),n=v/p;retu
 function barPath(x,y0,y1,w,r){const up=y1<y0,h=Math.abs(y1-y0);r=Math.min(r,h,w/2);if(h<.5)return'';if(up)return`M${x} ${y0}V${y1+r}Q${x} ${y1} ${x+r} ${y1}H${x+w-r}Q${x+w} ${y1} ${x+w} ${y1+r}V${y0}Z`;return`M${x} ${y0}V${y1-r}Q${x} ${y1} ${x+r} ${y1}H${x+w-r}Q${x+w} ${y1} ${x+w} ${y1-r}V${y0}Z`}
 function drawSave(svg,ser){const w=svg.clientWidth||320,h=200,pt=14,pb=26,n=ser.length;if(!n){svg.innerHTML='';return}
  const hi=Math.max(0,...ser.map(s=>s.v)),lo=Math.min(0,...ser.map(s=>s.v));const span=(hi-lo)||1;const y=v=>pt+(hi-v)/span*(h-pt-pb);
- const slot=w/n,bw=Math.max(6,Math.min(30,slot*.62)),every=slot<30?2:1;let s=`<line x1="0" x2="${w}" y1="${y(0)}" y2="${y(0)}" stroke="var(--sep)"/>`;
- ser.forEach((d,i)=>{const x=i*slot+(slot-bw)/2;const col=d.v>=0?'var(--pos)':'var(--neg)';s+=`<path d="${barPath(x,y(0),y(d.v),bw,4)}" fill="${col}" ${d.cur?'fill-opacity=".4"':''}/>`;
-  if((n-1-i)%every===0)s+=`<text x="${i*slot+slot/2}" y="${h-6}" text-anchor="middle">${esc(mShort(d.m))}</text>`;
+ const slot=w/n,bw=Math.max(6,Math.min(30,slot*.62)),lw=Math.max(...ser.map(d=>(d.l||mShort(d.m)).length))*7.5+12,every=Math.max(1,Math.ceil(lw/slot));let s=`<line x1="0" x2="${w}" y1="${y(0)}" y2="${y(0)}" stroke="var(--sep)"/>`;
+ ser.forEach((d,i)=>{const x=i*slot+(slot-bw)/2;const lab=d.l||mShort(d.m);const col=d.v>=0?'var(--pos)':'var(--neg)';s+=`<path d="${barPath(x,y(0),y(d.v),bw,4)}" fill="${col}" ${d.cur?'fill-opacity=".4"':''}/>`;
+  if((n-1-i)%every===0)s+=`<text x="${i*slot+slot/2}" y="${h-6}" text-anchor="middle">${esc(lab)}</text>`;
   s+=`<rect x="${i*slot}" y="0" width="${slot}" height="${h-pb}" fill="transparent" data-tip="${esc(mName(d.m)+': '+eurS(d.v)+(d.cur?' (provisional)':''))}"/>`});
  svg.setAttribute('viewBox',`0 0 ${w} ${h}`);svg.setAttribute('height',h);svg.innerHTML=s}
-function drawEvo(svg,ms,gs,bs,col){const w=svg.clientWidth||320,h=210,pt=22,pb=26,pl=4,pr=4,n=ms.length;if(!n){svg.innerHTML='';return}
- const mx=nice(Math.max(1,...gs,...bs));const x=i=>n===1?w/2:pl+i*(w-pl-pr)/(n-1);const y=v=>pt+(1-v/mx)*(h-pt-pb);
- let s='';for(const g of[0,.5,1]){const yy=y(mx*g);s+=`<line x1="0" x2="${w}" y1="${yy}" y2="${yy}" stroke="var(--sep)" stroke-width="${g?.5:1}"/>`;if(g)s+=`<text x="0" y="${yy-5}">${esc(eur0(mx*g))}</text>`}
- s+=`<path d="${bs.map((b,i)=>(i?'L':'M')+x(i)+' '+y(b)).join('')}" fill="none" stroke="var(--ink2)" stroke-width="1.5" stroke-dasharray="5 5"/>`;
- s+=`<path d="${gs.map((g,i)=>(i?'L':'M')+x(i)+' '+y(g)).join('')}" fill="none" stroke="var(--c${col})" stroke-width="2"/>`;
- const every=(w/n)<30?2:1;
- gs.forEach((g,i)=>{s+=`<circle cx="${x(i)}" cy="${y(g)}" r="4.5" fill="${g>bs[i]?'var(--neg)':`var(--c${col})`}" stroke="var(--card)" stroke-width="2"/>`;if((n-1-i)%every===0)s+=`<text x="${x(i)}" y="${h-6}" text-anchor="${n>1&&i===0?'start':n>1&&i===n-1?'end':'middle'}">${esc(mShort(ms[i]))}</text>`;
-  const sw=n===1?w:(w-pl-pr)/(n-1);s+=`<rect x="${x(i)-sw/2}" y="0" width="${sw}" height="${h-pb}" fill="transparent" data-tip="${esc(mName(ms[i])+': '+eur(g)+' de '+eur(bs[i]))}"/>`});
+function drawLines(svg,labels,series){const w=svg.clientWidth||320,h=+svg.getAttribute('height')||200,pt=22,pb=26,n=labels.length;if(!n){svg.innerHTML='';return}
+ const vals=series.flatMap(se=>se.v.filter(v=>v!=null));let hi=Math.max(0,...vals),lo=Math.min(0,...vals);hi=hi>0?nice(hi):0;lo=lo<0?-nice(-lo):0;if(hi===lo)hi=100;
+ const x=i=>n===1?w/2:8+i*(w-16)/(n-1),y=v=>pt+(hi-v)/(hi-lo)*(h-pt-pb);let s='';
+ for(const t of(lo<0&&hi>0?[lo,0,hi]:[lo,(lo+hi)/2,hi])){const yy=y(t);s+=`<line x1="0" x2="${w}" y1="${yy}" y2="${yy}" stroke="var(--sep)" stroke-width="${t===0?1:.5}"/><text x="0" y="${yy-5}">${esc(eur0(t))}</text>`}
+ for(const se of series){let d='';se.v.forEach((v,i)=>{if(v==null)return;d+=(d?'L':'M')+x(i)+' '+y(v)});if(d)s+=`<path d="${d}" fill="none" stroke="${se.col}" stroke-width="2" ${se.dash?'stroke-dasharray="5 5"':''}/>`;if(!se.dash)se.v.forEach((v,i)=>{if(v!=null)s+=`<circle cx="${x(i)}" cy="${y(v)}" r="4" fill="${se.col}" stroke="var(--card)" stroke-width="2" ${se.prov===i?'fill-opacity=".45"':''}/>`})}
+ const step=n>1?(w-16)/(n-1):w,lw=Math.max(...labels.map(l=>String(l).length))*7.5+14,every=Math.max(1,Math.ceil(lw/step));labels.forEach((l,i)=>{if((n-1-i)%every!==0)return;const xx=Math.min(w-lw/2+7,Math.max(lw/2-7,x(i)));s+=`<text x="${xx}" y="${h-6}" text-anchor="middle">${esc(l)}</text>`});
+ const sw=n===1?w:(w-16)/(n-1);labels.forEach((l,i)=>{const tip=l+': '+series.filter(se=>se.v[i]!=null).map(se=>se.name+' '+(se.f||eurS)(se.v[i])).join(' · ');s+=`<rect x="${x(i)-sw/2}" y="0" width="${sw}" height="${h-pb}" fill="transparent" data-tip="${esc(tip)}"/>`});
  svg.setAttribute('viewBox',`0 0 ${w} ${h}`);svg.innerHTML=s}
 function arc(cx,cy,R,r,a,b){const L=b-a>Math.PI?1:0,p=(rad,t)=>`${(cx+rad*Math.cos(t)).toFixed(2)} ${(cy+rad*Math.sin(t)).toFixed(2)}`;return`M${p(R,a)}A${R} ${R} 0 ${L} 1 ${p(R,b)}L${p(r,b)}A${r} ${r} 0 ${L} 0 ${p(r,a)}Z`}
 function donut(parts,total){let a=-Math.PI/2,s='';if(parts.length===1){const p=parts[0];s=`<circle cx="90" cy="90" r="68" fill="none" stroke="${p.fill}" stroke-width="26" data-tip="${esc(p.name+': '+eur(p.c))}"/>`}else for(const p of parts){const b=a+p.c/total*2*Math.PI;s+=`<path d="${arc(90,90,82,55,a,b)}" fill="${p.fill}" stroke="var(--card)" stroke-width="2" data-tip="${esc(p.name+': '+eur(p.c)+' ('+Math.round(p.c/total*100)+' %)')}"/>`;a=b}
@@ -527,44 +551,71 @@ function donut(parts,total){let a=-Math.PI/2,s='';if(parts.length===1){const p=p
 const pctS=(a,b)=>b?Math.round(a/b*100)+' %':'0 %';
 const lbl=(name,col)=>`<span class="hl">${col!=null?`<span class="dot k${col}"></span>`:''}<span>${esc(name)}</span></span>`;
 
+const PER=[['m','Mes'],['q','Trimestre'],['s','Semestre'],['y','Año'],['c','Año vs anterior'],['all','Desde el inicio']];
+function perMonths(k){const y=S.sel.slice(0,4),mo=+S.sel.slice(5,7),f=firstMonth();let a,b;
+ if(k==='m')a=b=S.sel;else if(k==='q'){const q=Math.floor((mo-1)/3)*3;a=y+'-'+pad(q+1);b=y+'-'+pad(q+3)}else if(k==='s'){const q=mo<=6?0:6;a=y+'-'+pad(q+1);b=y+'-'+pad(q+6)}else if(k==='y'||k==='c'){a=y+'-01';b=y+'-12'}else{a=f;b=S.sel}
+ const o=[];for(let m=a;m<=b;m=addM(m,1))if(m>=f&&m<=CUR)o.push(m);return o}
+function perLabel(k){const y=+S.sel.slice(0,4),mo=+S.sel.slice(5,7),f=firstMonth();return k==='m'?`en ${mLow(S.sel)} de ${y}`:k==='q'?`en el ${Math.floor((mo-1)/3)+1}.º trimestre de ${y}`:k==='s'?`en el ${mo<=6?1:2}.º semestre de ${y}`:k==='y'?`en ${y}`:k==='c'?`en ${y} frente a ${y-1}`:`desde ${mLow(f)} de ${f.slice(0,4)}`}
+const cumul=a=>{let t=0,on=false;return a.map(v=>{if(v==null)return on?t:null;on=true;return t+=v})};
+const lgd=items=>items.map(([n,c,d])=>`<span><i style="background:${c}${d?';background:repeating-linear-gradient(90deg,'+c+' 0 5px,transparent 5px 9px)':''}"></i>${esc(n)}</span>`).join('');
 function rInformes(){RO.disconnect();DRAW.clear();
- const W=winMonths(S.sel),st=stats(S.sel),isCur=S.sel===CUR;
- for(const b of $$('#r-range button'))b.setAttribute('aria-pressed',b.dataset.r===S.rR);
- // ahorro
- const ser=W.map(m=>({m,v:stats(m).net,cur:m===CUR}));const yr=S.sel.slice(0,4);const closedY=W.filter(m=>m.startsWith(yr)&&m<CUR);const ytd=closedY.reduce((a,m)=>a+stats(m).net,0);
- const closed=ser.filter(d=>!d.cur);const avg=closed.length?Math.round(closed.reduce((a,d)=>a+d.v,0)/closed.length):0;
- const title=closedY.length?(ytd>=0?`Lleváis ${eur(ytd)} ahorrados en ${yr}`:`En ${yr} lleváis ${eur(-ytd)} de déficit`):(isCur?`Este mes quedan ${eur(st.net)} sin gastar`:`${mName(S.sel)} cerró con ${eurS(st.net)}`);
- $('#r-save').innerHTML=`<h2>${esc(title)}</h2><div class="sub">Lo que sobra de cada sobre cuenta como ahorro; lo que se pasa, lo resta.${closedY.length?` Suma de ${closedY.length} ${closedY.length===1?'mes cerrado':'meses cerrados'}.`:''}</div>
- <div class="ks"><div><span>${isCur?'Este mes (provisional)':mName(S.sel,{month:'long'})}</span><b class="${st.net<0?'neg':'pos'}">${eurS(st.net)}</b></div><div><span>Media mensual</span><b class="${avg<0?'neg':''}">${closed.length?eurS(avg):'—'}</b></div><div><span>Excedido este mes</span><b class="${st.ov?'neg':''}">${eur(st.ov)}</b></div></div>
- <svg class="ch" id="sv-svg" height="200" role="img" aria-label="Ahorro o déficit de cada mes"></svg>${ser.some(d=>d.cur)?'<p class="note">El mes en curso aparece más claro: su ahorro es provisional.</p>':''}`;
- mount($('#sv-svg'),()=>drawSave($('#sv-svg'),ser));
- // gasto por sobre
- const RM=S.rR==='m'?[S.sel]:W,rlab=S.rR==='m'?mLow(S.sel):'los últimos '+RM.length+(RM.length===1?' mes':' meses');
- const byE={};for(const m of RM)for(const x of exps(m))for(const s of x.splits||[])byE[s.e]=(byE[s.e]||0)+(s.c||0);
- const es=Object.entries(byE).filter(([,c])=>c>0).sort((a,b)=>b[1]-a[1]);const tot=es.reduce((a,[,c])=>a+c,0);
- if(!tot)$('#r-donut').innerHTML=`<h2>En qué gastáis más</h2><div class="empty">Sin gastos en ${esc(rlab)}.</div>`;
- else{const top=es.slice(0,7),rest=es.slice(7).reduce((a,[,c])=>a+c,0);const parts=top.map(([id,c])=>({name:envName(id),c,fill:`var(--c${envCol(id)})`,col:envCol(id)}));if(rest)parts.push({name:'Resto de sobres',c:rest,fill:'var(--sep)',col:null});
-  $('#r-donut').innerHTML=`<h2>${esc(parts[0].name)} se lleva el ${pctS(parts[0].c,tot)} del gasto</h2><div class="sub">Reparto por sobre en ${esc(rlab)}.</div><div class="dw">${donut(parts,tot)}<div class="lg">${parts.map(p=>`<div data-tip="${esc(p.name+': '+eur(p.c))}">${p.col!=null?`<span class="dot k${p.col}"></span>`:'<span class="dot" style="background:var(--sep)"></span>'}<span>${esc(p.name)}</span><b>${eur0(p.c)}</b><em>${pctS(p.c,tot)}</em></div>`).join('')}</div></div>`}
- // personas
- const byP={};for(const m of RM)for(const x of exps(m))byP[x.userId||'?']=(byP[x.userId||'?']||0)+(x.totalC||0);const ps=Object.entries(byP).sort((a,b)=>b[1]-a[1]);const pmx=ps[0]?.[1]||1;
- $('#r-people').innerHTML=ps.length?`<h2>${esc(nameOf(ps[0][0]))} ha apuntado el ${pctS(ps[0][1],tot)} del gasto</h2><div class="sub">Gasto apuntado por cada persona en ${esc(rlab)}.</div>${ps.map(([id,c])=>`<div class="hr" data-tip="${esc(nameOf(id)+': '+eur(c))}">${lbl(nameOf(id))}<span class="ht"><i class="p" style="width:${c/pmx*100}%"></i></span><span class="hv">${eur0(c)}</span></div>`).join('')}`:`<h2>Gasto por persona</h2><div class="empty">Sin gastos en ${esc(rlab)}.</div>`;
- // comercios
- const byS={};for(const m of RM)for(const x of exps(m)){const k=norm(x.merchant);if(!k)continue;const o=byS[k]||={n:x.merchant.trim(),c:0,k:0};o.c+=x.totalC||0;o.k++}const ss=Object.values(byS).sort((a,b)=>b.c-a.c).slice(0,8);const smx=ss[0]?.c||1;
- $('#r-shops').innerHTML=ss.length?`<h2>${esc(ss[0].n)} es donde más gastáis</h2><div class="sub">Comercios principales en ${esc(rlab)}, por importe.</div>${ss.map(o=>`<div class="hr" data-tip="${esc(o.n+': '+eur(o.c)+' en '+o.k+(o.k===1?' compra':' compras'))}">${lbl(o.n)}<span class="ht"><i class="p" style="width:${o.c/smx*100}%"></i></span><span class="hv">${eur0(o.c)} <span class="sub">· ${o.k}</span></span></div>`).join('')}`:`<h2>Comercios principales</h2><div class="empty">Aún no hay comercios apuntados en ${esc(rlab)}.</div>`;
- // presupuesto vs real
- const rows=st.rows.filter(r=>r.b||r.g);const inb=rows.filter(r=>r.g<=r.b).length;const bmx=Math.max(1,...rows.map(r=>Math.max(r.b,r.g)));
- $('#r-bvr').innerHTML=rows.length?`<h2>${inb} de ${rows.length} sobres dentro del presupuesto</h2><div class="sub">Presupuesto frente a gasto real en ${esc(mLow(S.sel))}. La parte roja es lo que se pasa.</div>${rows.map(r=>`<div class="hr" data-tip="${esc(r.e.name+': '+eur(r.g)+' de '+eur(r.b))}">${lbl(r.e.name,r.e.color??9)}<span class="ht"><i class="b" style="width:${r.b/bmx*100}%"></i><i class="g k${r.e.color??9}" style="width:${Math.min(r.g,r.b)/bmx*100}%"></i>${r.g>r.b?`<i class="o" style="left:calc(${r.b/bmx*100}% + 2px);width:calc(${(r.g-r.b)/bmx*100}% - 2px)"></i>`:''}</span><span class="hv ${r.g>r.b?'neg':''}">${eur0(r.g)} / ${eur0(r.b)}</span></div>`).join('')}`:`<h2>Presupuesto frente a gasto real</h2><div class="empty">No hay sobres activos este mes.</div>`;
- // dónde ahorráis más
- const CM=W.filter(m=>m<CUR);const sv={};for(const m of CM)for(const r of stats(m).rows)sv[r.e.id]=(sv[r.e.id]||0)+r.d;const sr=Object.entries(sv).sort((a,b)=>b[1]-a[1]);const dmx=Math.max(1,...sr.map(([,d])=>Math.abs(d)));
- $('#r-best').innerHTML=sr.length?`<h2>${sr[0][1]>0?`${esc(envName(sr[0][0]))} es donde más ahorráis`:'Todos los sobres van justos o pasados'}</h2><div class="sub">Ahorro acumulado por sobre en ${CM.length} ${CM.length===1?'mes cerrado':'meses cerrados'}. Azul: sobró. Rojo: se pasó.</div>${sr.map(([id,d])=>`<div class="hr" data-tip="${esc(envName(id)+': '+eurS(d))}">${lbl(envName(id),envCol(id))}<span class="dt"><span>${d<0?`<i style="width:${-d/dmx*100}%"></i>`:''}</span><span>${d>0?`<i style="width:${d/dmx*100}%"></i>`:''}</span></span><span class="hv ${d<0?'neg':'pos'}">${eurS(d)}</span></div>`).join('')}`:`<h2>Dónde ahorráis más</h2><div class="empty">Aparecerá cuando cierre el primer mes con sobres.</div>`;
- // evolución
- const EL=envList(true).filter(e=>W.some(m=>budgetFor(e,m)!=null));const sel=$('#evo-env');
- if(!EL.find(e=>e.id===S.evo))S.evo=EL[0]?.id||null;
- sel.innerHTML=EL.map(e=>`<option value="${esc(e.id)}" ${e.id===S.evo?'selected':''}>${esc(e.name)}</option>`).join('');
- if(S.evo){const e=S.envs.get(S.evo),EM=W.filter(m=>budgetFor(e,m)!=null||stats(m).rows.some(r=>r.e.id===e.id));const gs=EM.map(m=>stats(m).rows.find(r=>r.e.id===e.id)?.g||0),bs=EM.map(m=>budgetFor(e,m)||0);const av=gs.length?Math.round(gs.reduce((a,b)=>a+b,0)/gs.length):0;
-  $('#evo-t').textContent=`${e.name}: media de ${eur(av)} al mes`;$('#evo-s').textContent=`Gasto mensual frente a su presupuesto en ${EM.length===1?'el último mes':`los últimos ${EM.length} meses`}.`;
-  mount($('#evo-svg'),()=>drawEvo($('#evo-svg'),EM,gs,bs,e.color??9))}else{$('#evo-t').textContent='Evolución de un sobre';$('#evo-s').textContent='Aún no hay sobres.';$('#evo-svg').innerHTML=''}
- // exportar
+ const k=S.rR,PM=perMonths(k),pl=perLabel(k),isC=k==='c',y=+S.sel.slice(0,4),f=firstMonth(),has=m=>m>=f&&m<=CUR;
+ const PV=isC?PM.map(m=>addM(m,-12)):[],pvHas=PV.some(has),long=PM.length>12,ml=m=>long?mShort(m)+' '+m.slice(2,4):mShort(m);
+ const net=m=>stats(m).net,provI=PM.indexOf(CUR);
+ $('#r-per').innerHTML=PER.map(([id,n])=>`<button class="pill" data-per="${id}" aria-pressed="${k===id}">${n}</button>`).join('');
+ $('#r-lab').textContent=PM.length?`${PM.length===1?mName(PM[0]):mName(PM[0])+' – '+mName(PM.at(-1))} · ${PM.length===1?'1 mes':PM.length+' meses'}${provI>=0?'. El mes en curso cuenta como provisional.':'.'}`:'No hay datos en este periodo.';
+ if(!PM.length){for(const id of['r-save','r-acc','r-best','r-donut','r-bvr','r-people','r-shops'])$('#'+id).innerHTML='<div class="empty">No hay datos en este periodo.</div>';$('#r-evo').hidden=true;return}
+ $('#r-evo').hidden=false;
+ // 1. ahorro del periodo
+ const tot=PM.reduce((a,m)=>a+net(m),0),sv=PM.reduce((a,m)=>a+stats(m).sv,0),ov=PM.reduce((a,m)=>a+stats(m).ov,0),cl=PM.filter(m=>m<CUR),avg=cl.length?Math.round(cl.reduce((a,m)=>a+net(m),0)/cl.length):null;
+ if(isC){const totP=PV.filter(has).reduce((a,m)=>a+net(m),0);
+  $('#r-save').innerHTML=`<h2>${!pvHas?`Aún no hay datos de ${y-1} para comparar`:tot>=totP?`${y} va ${eur(tot-totP)} por delante de ${y-1}`:`${y} va ${eur(totP-tot)} por detrás de ${y-1}`}</h2><div class="sub">Ahorro neto de los mismos meses en cada año (${mShort(PM[0])}–${mShort(PM.at(-1))}).</div>
+  <div class="ks"><div><span>${y}</span><b class="${tot<0?'neg':'pos'}">${eurS(tot)}</b></div><div><span>${y-1}</span><b class="${totP<0?'neg':''}">${pvHas?eurS(totP):'—'}</b></div><div><span>Diferencia</span><b>${pvHas?eurS(tot-totP):'—'}</b></div></div>
+  <div class="ct">Ahorro de cada mes</div><svg class="ch" id="sv-svg" height="200" role="img" aria-label="Ahorro de cada mes en los dos años"></svg><div class="lgd">${lgd([[String(y),'var(--pos)'],[String(y-1),'var(--ink2)']])}</div>`;
+  mount($('#sv-svg'),()=>drawLines($('#sv-svg'),PM.map(mShort),[{name:String(y),v:PM.map(net),col:'var(--pos)',prov:provI},{name:String(y-1),v:PV.map(m=>has(m)?net(m):null),col:'var(--ink2)'}]))}
+ else{$('#r-save').innerHTML=`<h2>${tot>=0?`Ahorro ${pl}: ${eurS(tot)}`:`Déficit ${pl}: ${eur(-tot)}`}</h2><div class="sub">Lo que sobra en los sobres cuenta como ahorro y lo que se pasa lo resta.</div>
+  <div class="ks"><div><span>Sobró en sobres</span><b class="pos">${eur(sv)}</b></div><div><span>Se pasó</span><b class="${ov?'neg':''}">${eur(ov)}</b></div><div><span>Media por mes cerrado</span><b class="${avg<0?'neg':''}">${avg==null?'—':eurS(avg)}</b></div></div>
+  ${PM.length>1?`<div class="ct">Ahorro de cada mes</div><svg class="ch" id="sv-svg" height="200" role="img" aria-label="Ahorro o déficit de cada mes"></svg>${provI>=0?'<p class="note">El mes en curso aparece más claro: su ahorro es provisional.</p>':''}`:''}`;
+  if(PM.length>1){const ser=PM.map(m=>({m,v:net(m),cur:m===CUR,l:ml(m)}));mount($('#sv-svg'),()=>drawSave($('#sv-svg'),ser))}}
+ // 2. evolución del ahorro acumulado (total)
+ {const cur=cumul(PM.map(net)),last=cur.at(-1);
+  if(isC){const prev=cumul(PV.map(m=>has(m)?net(m):null));
+   $('#r-acc').innerHTML=`<h2>Ahorro acumulado: ${y} frente a ${y-1}</h2><div class="sub">Cómo crece el ahorro mes a mes en cada año.</div><svg class="ch" id="ac-svg" height="210" role="img" aria-label="Ahorro acumulado de los dos años"></svg><div class="lgd">${lgd([[String(y),'var(--pos)'],[String(y-1),'var(--ink2)']])}</div>`;
+   mount($('#ac-svg'),()=>drawLines($('#ac-svg'),PM.map(mShort),[{name:String(y),v:cur,col:'var(--pos)',prov:provI},{name:String(y-1),v:prev,col:'var(--ink2)'}]))}
+  else{const peak=Math.max(...cur.filter(v=>v!=null)),pkI=cur.indexOf(peak);$('#r-acc').innerHTML=`<h2>Evolución del ahorro acumulado</h2><div class="sub" style="margin-bottom:6px">${PM.length>1?`Máximo: ${eurS(peak)} en ${mLow(PM[pkI])} de ${PM[pkI].slice(0,4)}.`:''}</div><div class="sub">Suma mes a mes: cada mes añade lo que sobró y resta lo que se pasó${k==='all'?'':', empezando de cero al principio del periodo'}.</div>${PM.length>1?'<svg class="ch" id="ac-svg" height="210" role="img" aria-label="Evolución del ahorro acumulado"></svg>':''}`;
+   if(PM.length>1)mount($('#ac-svg'),()=>drawLines($('#ac-svg'),PM.map(ml),[{name:'Acumulado',v:cur,col:last<0?'var(--neg)':'var(--pos)',prov:provI}]))}}
+ // 3. ahorro por sobre
+ {const sum=ms=>{const o={};for(const m of ms)for(const r of stats(m).rows)o[r.e.id]=(o[r.e.id]||0)+r.d;return o};const A=sum(PM),B=isC?sum(PV.filter(has)):{};
+  const sr=Object.entries(A).sort((a,b)=>b[1]-a[1]);const dmx=Math.max(1,...sr.map(([,d])=>Math.abs(d)));
+  $('#r-best').innerHTML=sr.length?`<h2>${sr[0][1]>0?`${esc(envName(sr[0][0]))} es donde más ahorráis`:'Todos los sobres van justos o pasados'}</h2><div class="sub">Ahorro por sobre ${esc(pl)}. Azul: sobró. Rojo: se pasó.</div>${sr.map(([id,d])=>`<div class="hr" data-tip="${esc(envName(id)+': '+eurS(d)+(isC&&B[id]!=null?' · '+(y-1)+': '+eurS(B[id]):''))}">${lbl(envName(id),envCol(id))}<span class="dt"><span>${d<0?`<i style="width:${-d/dmx*100}%"></i>`:''}</span><span>${d>0?`<i style="width:${d/dmx*100}%"></i>`:''}</span></span><span class="hv ${d<0?'neg':'pos'}">${eurS(d)}${isC&&B[id]!=null?`<span class="sub"> · ${eurS(B[id])}</span>`:''}</span></div>`).join('')}${isC&&pvHas?`<p class="note">Entre paréntesis gris, lo de ${y-1} en los mismos meses.</p>`:''}`:`<h2>Ahorro por sobre</h2><div class="empty">Sin datos ${esc(pl)}.</div>`}
+ if(isC&&pvHas)$('#r-best .note').textContent=`El segundo importe, en gris, es el de ${y-1} en los mismos meses.`;
+ // 4. evolución de un sobre
+ {const EL=envList(true).filter(e=>PM.some(m=>budgetFor(e,m)!=null));const sel=$('#evo-env');if(!EL.find(e=>e.id===S.evo))S.evo=EL[0]?.id||null;
+  sel.innerHTML=EL.map(e=>`<option value="${esc(e.id)}" ${e.id===S.evo?'selected':''}>${esc(e.name)}</option>`).join('');
+  if(S.evo){const e=S.envs.get(S.evo),col=e.color??9,dOf=m=>{const r=stats(m).rows.find(q=>q.e.id===e.id);return r?r.d:null},gOf=m=>stats(m).rows.find(q=>q.e.id===e.id)?.g||0;
+   const ca=cumul(PM.map(dOf)),last=ca.filter(v=>v!=null).at(-1)||0;
+   $('#evo-t').textContent=isC?`${e.name}: ${eurS(last)} en ${y}`:`${e.name}: ${eurS(last)} ${pl}`;$('#evo-s').textContent='Elige un sobre para ver cómo evoluciona su ahorro y su gasto.';
+   const ser=[{name:isC?String(y):'Acumulado',v:ca,col:`var(--c${col})`,prov:provI}];if(isC)ser.push({name:String(y-1),v:cumul(PV.map(m=>has(m)?dOf(m):null)),col:'var(--ink2)'});
+   $('#evo-lg').innerHTML=isC?lgd([[String(y),`var(--c${col})`],[String(y-1),'var(--ink2)']]):'';
+   mount($('#evo-acc'),()=>drawLines($('#evo-acc'),PM.map(ml),ser));
+   mount($('#evo-svg'),()=>drawLines($('#evo-svg'),PM.map(ml),[{name:'Gastado',v:PM.map(gOf),col:`var(--c${col})`,f:eur,prov:provI},{name:'Presupuesto',v:PM.map(m=>budgetFor(e,m)||0),col:'var(--ink2)',dash:true,f:eur}]));
+   $('#evo-n').textContent=`Línea continua: gastado. Línea discontinua: presupuesto.${isC?` Datos de ${y}.`:''}`}
+  else{$('#evo-t').textContent='Evolución de un sobre';$('#evo-s').textContent='No hay sobres en este periodo.';$('#evo-acc').innerHTML='';$('#evo-svg').innerHTML=''}}
+ // 5. en qué gastáis
+ {const by=ms=>{const o={};for(const m of ms)for(const x of exps(m))for(const s of x.splits||[])o[s.e]=(o[s.e]||0)+(s.c||0);return o};const A=by(PM),es=Object.entries(A).filter(([,c])=>c>0).sort((a,b)=>b[1]-a[1]),tot=es.reduce((a,[,c])=>a+c,0);
+  if(!tot)$('#r-donut').innerHTML=`<h2>En qué gastáis más</h2><div class="empty">Sin gastos ${esc(pl)}.</div>`;
+  else if(isC){const B=by(PV.filter(has)),ids=[...new Set([...Object.keys(A),...Object.keys(B)])].sort((a,b)=>(A[b]||0)-(A[a]||0)),mx=Math.max(1,...ids.map(id=>Math.max(A[id]||0,B[id]||0))),tB=Object.values(B).reduce((a,c)=>a+c,0);
+   $('#r-donut').innerHTML=`<h2>${pvHas?(tot>=tB?`Gastáis ${eur(tot-tB)} más que en ${y-1}`:`Gastáis ${eur(tB-tot)} menos que en ${y-1}`):'Gasto por sobre'}</h2><div class="sub">Gasto por sobre en los mismos meses de cada año.</div><div class="lgd">${lgd([[String(y),'var(--ink)'],[String(y-1),'color-mix(in srgb,var(--ink2) 45%,transparent)']])}</div>${ids.map(id=>`<div class="hr" data-tip="${esc(envName(id)+': '+eur(A[id]||0)+' · '+(y-1)+': '+eur(B[id]||0))}">${lbl(envName(id),envCol(id))}<span class="pr"><span class="ht"><i class="g k${envCol(id)}" style="width:${(A[id]||0)/mx*100}%"></i></span><span class="ht"><i class="b2" style="width:${(B[id]||0)/mx*100}%"></i></span></span><span class="hv">${eur0(A[id]||0)}<span class="sub"> · ${eur0(B[id]||0)}</span></span></div>`).join('')}`}
+  else{const top=es.slice(0,7),rest=es.slice(7).reduce((a,[,c])=>a+c,0);const parts=top.map(([id,c])=>({name:envName(id),c,fill:`var(--c${envCol(id)})`,col:envCol(id)}));if(rest)parts.push({name:'Resto de sobres',c:rest,fill:'var(--sep)',col:null});
+   $('#r-donut').innerHTML=`<h2>${esc(parts[0].name)} se lleva el ${pctS(parts[0].c,tot)} del gasto</h2><div class="sub">Reparto del gasto por sobre ${esc(pl)}.</div><div class="dw">${donut(parts,tot)}<div class="lg">${parts.map(p=>`<div data-tip="${esc(p.name+': '+eur(p.c))}">${p.col!=null?`<span class="dot k${p.col}"></span>`:'<span class="dot" style="background:var(--sep)"></span>'}<span>${esc(p.name)}</span><b>${eur0(p.c)}</b><em>${pctS(p.c,tot)}</em></div>`).join('')}</div></div>`}}
+ // 6. presupuesto frente a real
+ {const B={},G={},E={};for(const m of PM)for(const r of stats(m).rows){B[r.e.id]=(B[r.e.id]||0)+r.b;G[r.e.id]=(G[r.e.id]||0)+r.g;E[r.e.id]=r.e}const ids=Object.keys(E).filter(id=>B[id]||G[id]);const inb=ids.filter(id=>G[id]<=B[id]).length,bmx=Math.max(1,...ids.map(id=>Math.max(B[id],G[id])));
+  $('#r-bvr').innerHTML=ids.length?`<h2>${inb} de ${ids.length} sobres dentro del presupuesto</h2><div class="sub">Presupuesto frente a gasto real ${esc(pl)}${isC?` (solo ${y})`:''}. La parte roja es lo que se pasa.</div>${ids.map(id=>{const b=B[id],g=G[id],e=E[id];return`<div class="hr" data-tip="${esc(e.name+': '+eur(g)+' de '+eur(b))}">${lbl(e.name,e.color??9)}<span class="ht"><i class="b" style="width:${b/bmx*100}%"></i><i class="g k${e.color??9}" style="width:${Math.min(g,b)/bmx*100}%"></i>${g>b?`<i class="o" style="left:calc(${b/bmx*100}% + 2px);width:calc(${(g-b)/bmx*100}% - 2px)"></i>`:''}</span><span class="hv ${g>b?'neg':''}">${eur0(g)} / ${eur0(b)}</span></div>`}).join('')}`:`<h2>Presupuesto frente a gasto real</h2><div class="empty">No hay sobres en este periodo.</div>`}
+ // 7. personas y comercios
+ {const rl=pl+(isC?` (solo ${y})`:'');const byP={},byS={};let tt=0;for(const m of PM)for(const x of exps(m)){byP[x.userId||'?']=(byP[x.userId||'?']||0)+(x.totalC||0);tt+=x.totalC||0;const k2=norm(x.merchant);if(k2){const o=byS[k2]||={n:x.merchant.trim(),c:0,k:0};o.c+=x.totalC||0;o.k++}}
+  const ps=Object.entries(byP).sort((a,b)=>b[1]-a[1]),pmx=ps[0]?.[1]||1,ss=Object.values(byS).sort((a,b)=>b.c-a.c).slice(0,8),smx=ss[0]?.c||1;
+  $('#r-people').innerHTML=ps.length?`<h2>${esc(nameOf(ps[0][0]))} ha apuntado el ${pctS(ps[0][1],tt)} del gasto</h2><div class="sub">Gasto apuntado por cada persona ${esc(rl)}.</div>${ps.map(([id,c])=>`<div class="hr" data-tip="${esc(nameOf(id)+': '+eur(c))}">${lbl(nameOf(id))}<span class="ht"><i class="p" style="width:${c/pmx*100}%"></i></span><span class="hv">${eur0(c)}</span></div>`).join('')}`:`<h2>Gasto por persona</h2><div class="empty">Sin gastos ${esc(rl)}.</div>`;
+  $('#r-shops').innerHTML=ss.length?`<h2>${esc(ss[0].n)} es donde más gastáis</h2><div class="sub">Comercios principales ${esc(rl)}, por importe.</div>${ss.map(o=>`<div class="hr" data-tip="${esc(o.n+': '+eur(o.c)+' en '+o.k+(o.k===1?' compra':' compras'))}">${lbl(o.n)}<span class="ht"><i class="p" style="width:${o.c/smx*100}%"></i></span><span class="hv">${eur0(o.c)} <span class="sub">· ${o.k}</span></span></div>`).join('')}`:`<h2>Comercios principales</h2><div class="empty">Aún no hay comercios apuntados ${esc(rl)}.</div>`}
  for(const id of['x-xm','x-xy','x-pdf'])$('#'+id).disabled=!db;
  $('#x-sub').textContent=`Movimientos en Excel y resumen de ${mLow(S.sel)} en PDF. En el iPhone se abre el menú para guardarlo en Archivos o enviarlo.`}
 
@@ -769,7 +820,8 @@ document.addEventListener('click',e=>{const t=e.target;const tp=t.closest?.('[da
  if(el=t.closest('[data-tile]')){const x=findX(el.dataset.tile);if(x)openExp(x);return}
  if(el=t.closest('[data-person]')){S.person=el.dataset.person;return rGastos()}
  if(el=t.closest('#tk-range button')){S.tR=el.dataset.r;for(const b of $$('#tk-range button'))b.setAttribute('aria-pressed',b===el);return rTickets()}
- if(el=t.closest('#r-range button')){S.rR=el.dataset.r;return rInformes()}
+ if(el=t.closest('[data-per]')){S.rR=el.dataset.per;return rInformes()}
+ if(t.closest('[data-goacc]')){S.rR='all';return go('informes')}
  if(el=t.closest('[data-close]'))return tryClose(el.closest('.sheet').id);
  if(t.closest('#gear')){rSettings();return openSheet('sh-set')}
  if(t.closest('[data-newenv]'))return openEdit(null);
@@ -812,7 +864,7 @@ function enter(session){$('#gate').hidden=true;S.admin=session.user.email===CFG.
  const t=setTimeout(()=>{if(!S.envLoaded){S.slow=true;queue()}},10000);
  db.collection('envelopes').onSnapshot(s=>{S.envs=new Map(s.docs.filter(d=>d.data()).map(d=>[d.id,{...d.data(),id:d.id}]));if(!s.metadata.fromCache){S.envLoaded=true;S.slow=false;clearTimeout(t)}queue()},e=>{clearTimeout(t);S.slow=true;queue()});
  db.collection('people').onSnapshot(s=>{S.people=new Map(s.docs.map(d=>[d.id,d.data()]));if(!s.metadata.fromCache){S.peopleLoaded=true;if((!S.me||!S.people.has(S.me))&&$('#sh-who').hidden)openWho()}queue()});
- ensureSubs();booted=true;queue()}
+ db.watchPrefix('months/',onExpenses,()=>{S.slow=true;queue()});booted=true;queue()}
 $('#gate-go').onclick=async()=>{const v=$('#gate-in').value.trim(),k=v.includes('#')?v.slice(v.indexOf('#')):'#'+v;$('#gate-err').textContent='';const b=$('#gate-go');b.disabled=true;
  try{const s=sb&&await signIn(k);if(s){history.replaceState(null,'',location.pathname+location.search+k.match(KEYRX)[0]);enter(s)}else $('#gate-err').textContent='Ese enlace no funciona. Revísalo o pide uno nuevo.'}finally{b.disabled=false}};
 (async()=>{if(!window.supabase||!CFG.url||!CFG.key||/PEGA_AQUI/.test(CFG.url+CFG.key))return showGate('Falta configurar la conexión con la base de datos (archivo config.js).');

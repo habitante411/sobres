@@ -10,6 +10,9 @@ create table if not exists public.docs (
 );
 create index if not exists docs_coll_idx on public.docs (coll);
 alter table public.docs enable row level security;
+-- Permiso de la API sobre la tabla (las reglas de abajo deciden qué puede hacer cada cuenta)
+grant usage on schema public to authenticated;
+grant select, insert, update, delete on public.docs to authenticated;
 
 -- 2. Quién es quién: solo estas dos cuentas pueden entrar
 create or replace function public.sobres_rol() returns text

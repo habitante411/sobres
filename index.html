@@ -434,7 +434,7 @@ function winMonths(end,n=12){const f=firstMonth(),o=[];for(let i=n-1;i>=0;i--){c
 const nameOf=id=>S.people.get(id)?.name||(id&&id===S.me?'Tú':'Alguien');
 
 /* ---------- datos ---------- */
-let rq=0;const queue=()=>{if(!rq)rq=requestAnimationFrame(()=>{rq=0;render()})};
+let rq=0;const queue=()=>{if(!rq)rq=setTimeout(()=>{rq=0;render()},16)};
 function subMonth(m){const t=setTimeout(()=>{if(!S.loaded.has(m)){S.slow=true;queue()}},10000);const u=db.collection('months/'+m+'/expenses').onSnapshot(s=>{const mp=new Map();for(const d of s.docs){const v=d.data();if(v)mp.set(d.id,{...v,id:d.id,month:v.month||m})}S.months.set(m,mp);if(!s.metadata.fromCache){S.loaded.add(m);clearTimeout(t);S.slow=false}queue()},e=>{clearTimeout(t);S.err=e?.code||'unavailable';queue()});S.subs.set(m,{u,t})}
 function ensureSubs(){if(!db)return;const want=new Set([CUR]);for(let i=0;i<12;i++){const m=addM(S.sel,-i);if(m<=CUR)want.add(m)}for(const m of want)if(!S.subs.has(m))subMonth(m);for(const[m,o]of S.subs)if(!want.has(m)){o.u();clearTimeout(o.t);S.subs.delete(m);S.months.delete(m);S.loaded.delete(m)}}
 async function loadMonths(ms){for(const m of ms){if(S.subs.has(m))continue;const s=await db.collection('months/'+m+'/expenses').get();const mp=new Map();for(const d of s.docs){const v=d.data();if(v)mp.set(d.id,{...v,id:d.id,month:v.month||m})}S.months.set(m,mp)}SC=new Map()}

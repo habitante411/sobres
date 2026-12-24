@@ -429,6 +429,13 @@ const LIB={tess:'https://cdn.jsdelivr.net/npm/tesseract.js@6.0.1/dist/tesseract.
 
 const S={people:new Map(),peopleLoaded:false,envs:new Map(),envLoaded:false,months:new Map(),loaded:new Set(),subs:new Map(),sel:CUR,view:'sobres',me:null,admin:false,canWrite:null,names:{},rR:'m',tR:'m',person:'all',evo:null,slow:false,err:null,openEnv:null};
 let db=null,sb=null,assets=null,booted=false;
+const APPV='2026-12-24.5';
+// Si hay una versión nueva publicada, recarga (o avisa si estás editando algo)
+async function checkUpdate(){try{const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();if(!v||v===APPV)return;
+ let tried=null;try{tried=sessionStorage.getItem('sobres.upd')}catch{}
+ const go=()=>{try{sessionStorage.setItem('sobres.upd',v)}catch{}location.replace(location.pathname+'?v='+encodeURIComponent(v)+location.hash)};
+ if(tried===v||stack.length||FM)toast('Hay una versión nueva de la app','Actualizar',go);else go()}catch{}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});setTimeout(checkUpdate,1500);
 const CFG=window.SOBRES||{};const KEYRX=/#([af])-([A-Za-z0-9]{8,})/;
 const uid=()=>(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2)).replace(/-/g,'').slice(0,20);
 const LS={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{localStorage.setItem(k,v)}catch{}}};

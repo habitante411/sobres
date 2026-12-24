@@ -405,6 +405,9 @@ svg text{font-size:13px;fill:var(--ink2);font-family:inherit}
 .shut:active{transform:scale(.93)}
 .camt{width:54px;height:54px;border-radius:27px;border:0;background:rgba(255,255,255,.2);color:#fff;display:grid;place-items:center;flex:none}
 .camt[aria-pressed=true]{background:#ffd60a;color:#000}
+.camt[aria-pressed=false]{background:rgba(255,255,255,.2);color:#fff;opacity:.75}
+.shut:disabled{opacity:.6}
+.camov{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
 .cam .tb,.crop .tb{color:#fff}
 .crop .chd{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:calc(4px + env(safe-area-inset-top)) 4px 4px}
 .crop .chd b{font-size:17px}.crop .chd>:last-child{justify-self:end}
@@ -417,8 +420,9 @@ svg text{font-size:13px;fill:var(--ink2);font-family:inherit}
 </style>
 <div class="cam" id="camv" hidden role="dialog" aria-modal="true" aria-label="Cámara">
   <video id="cam-v" playsinline muted autoplay></video>
+  <svg class="camov" id="cam-ov" aria-hidden="true"></svg>
   <div class="cam-top"><button class="tb" id="cam-x">Cerrar</button><span id="cam-msg"></span></div>
-  <div class="cam-bot"><button class="camt" id="cam-torch" aria-pressed="true" aria-label="Linterna" data-ic="bolt"></button><span>Encuadra el ticket entero</span><button class="shut" id="cam-shot" aria-label="Hacer foto"></button></div>
+  <div class="cam-bot"><button class="camt" id="cam-torch" aria-pressed="true" aria-label="Flash activado" data-ic="bolt"></button><span id="cam-hint">Encuadra el ticket entero</span><button class="shut" id="cam-shot" aria-label="Hacer foto"></button></div>
 </div>
 <div class="crop" id="crop" hidden role="dialog" aria-modal="true" aria-labelledby="cr-t">
   <div class="chd"><button class="tb" id="cr-x">Cancelar</button><b id="cr-t">Bordes del ticket</b><button class="tb" id="cr-all">Foto entera</button></div>
@@ -460,7 +464,7 @@ const LIB={tess:'https://cdn.jsdelivr.net/npm/tesseract.js@6.0.1/dist/tesseract.
 
 const S={people:new Map(),peopleLoaded:false,envs:new Map(),envLoaded:false,months:new Map(),loaded:new Set(),subs:new Map(),sel:CUR,view:'sobres',me:null,admin:false,canWrite:null,names:{},rR:'m',tR:'m',person:'all',evo:null,slow:false,err:null,openEnv:null};
 let db=null,sb=null,assets=null,booted=false;
-const APPV='2026-12-24.6';
+const APPV='2026-12-24.8';
 // Si hay una versión nueva publicada, recarga (o avisa si estás editando algo)
 async function checkUpdate(){try{const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();if(!v||v===APPV)return;
  let tried=null;try{tried=sessionStorage.getItem('sobres.upd')}catch{}
@@ -728,16 +732,28 @@ async function pdfToJpegs(file){await lib(LIB.pdfw,'pdfjsWorker');const pj=await
   const v0=p.getViewport({scale:1}),sc=Math.min(3,2000/Math.max(v0.width,v0.height)),v=p.getViewport({scale:sc});const c=document.createElement('canvas');c.width=Math.floor(v.width);c.height=Math.floor(v.height);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);await p.render({canvasContext:x,viewport:v}).promise;canv.push(c);blobs.push(await toJpeg(await new Promise((ok,ko)=>c.toBlob(b=>b?ok(b):ko(new Error('blob')),'image/jpeg',.9))))}
  return{blobs,canv,text}}
 /* ---------- cámara y bordes ---------- */
-let camStream=null,camTrack=null,camRes=null,torchOn=LS.get('sobres.flash')!=='0',torchOK=false;
-async function setTorch(on){torchOn=on;LS.set('sobres.flash',on?'1':'0');$('#cam-torch').setAttribute('aria-pressed',on);if(!camTrack)return;try{await camTrack.applyConstraints({advanced:[{torch:on}]});torchOK=true}catch{torchOK=false}
- $('#cam-torch').hidden=!torchOK;$('#cam-msg').textContent=torchOK?'':'La linterna no está disponible en este dispositivo.'}
+let camStream=null,camTrack=null,camRes=null,flashOn=LS.get('sobres.flash')!=='0',torchOK=true,shooting=false;
+// Flash: la linterna solo se enciende un instante al hacer la foto
+function setFlash(on){flashOn=on;LS.set('sobres.flash',on?'1':'0');const b=$('#cam-torch');b.setAttribute('aria-pressed',on);b.setAttribute('aria-label',on?'Flash activado':'Flash desactivado')}
+async function torch(on){if(!camTrack)return false;try{await camTrack.applyConstraints({advanced:[{torch:on}]});return true}catch{return false}}
 async function openCamera(){if(!navigator.mediaDevices?.getUserMedia)return'native';
  try{camStream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:3840},height:{ideal:2160}}})}catch{return'native'}
  camTrack=camStream.getVideoTracks()[0];const v=$('#cam-v');v.srcObject=camStream;$('#camv').hidden=false;$('#cam-msg').textContent='';try{await v.play()}catch{}
- const caps=camTrack.getCapabilities?.()||{};if(caps.torch===false){torchOK=false;$('#cam-torch').hidden=true}else{await setTorch(torchOn);setTimeout(()=>{if(camTrack&&torchOn)setTorch(true)},600)}
+ const caps=camTrack.getCapabilities?.()||{};torchOK=caps.torch!==false;$('#cam-torch').hidden=!torchOK;if(!torchOK)$('#cam-msg').textContent='Este dispositivo no permite usar el flash desde la app.';setFlash(flashOn);$('#cam-shot').disabled=false;clearTimeout(camLoop);camLoop=setTimeout(camDetect,300);
  return new Promise(res=>{camRes=res})}
-function closeCamera(val){try{if(camTrack&&torchOK)camTrack.applyConstraints({advanced:[{torch:false}]}).catch(()=>{})}catch{}camStream?.getTracks().forEach(t=>t.stop());camStream=camTrack=null;$('#cam-v').srcObject=null;$('#camv').hidden=true;const r=camRes;camRes=null;r&&r(val??null)}
-function shoot(){const v=$('#cam-v'),w=v.videoWidth,h=v.videoHeight;if(!w||!h)return;const c=cnv(w,h);c.getContext('2d').drawImage(v,0,0,w,h);closeCamera(c)}
+let camLoop=0,camQ=null,camMiss=0;
+// Detección en directo: marca el ticket sobre la imagen de la cámara
+function camDetect(){if(!camStream)return;const v=$('#cam-v'),VW=v.videoWidth,VH=v.videoHeight;
+ if(VW&&!shooting){let q=null;try{q=paperQuad(v,VW,VH)}catch{}if(q){camQ=camQ?q.map((p,i)=>[camQ[i][0]*.5+p[0]*.5,camQ[i][1]*.5+p[1]*.5]):q;camMiss=0}else if(++camMiss>2)camQ=null;
+  const ov=$('#cam-ov'),bw=v.clientWidth,bh=v.clientHeight,k=Math.max(bw/VW,bh/VH),ox=(bw-VW*k)/2,oy=(bh-VH*k)/2;ov.setAttribute('viewBox',`0 0 ${bw} ${bh}`);
+  ov.innerHTML=camQ?`<polygon points="${camQ.map(([x,y])=>(ox+x*k).toFixed(1)+','+(oy+y*k).toFixed(1)).join(' ')}" fill="rgba(10,132,255,.16)" stroke="#0a84ff" stroke-width="3" stroke-linejoin="round"/>`:'';
+  $('#cam-hint').textContent=camQ?'Ticket detectado':'Encuadra el ticket entero'}
+ camLoop=setTimeout(camDetect,280)}
+function closeCamera(val){clearTimeout(camLoop);camQ=null;camMiss=0;$('#cam-ov').innerHTML='';$('#cam-hint').textContent='Encuadra el ticket entero';camStream?.getTracks().forEach(t=>t.stop());camStream=camTrack=null;$('#cam-v').srcObject=null;$('#camv').hidden=true;const r=camRes;camRes=null;r&&r(val??null)}
+async function shoot(){const v=$('#cam-v');if(shooting||!v.videoWidth)return;shooting=true;$('#cam-shot').disabled=true;let lit=false;
+ try{if(flashOn&&torchOK){lit=await torch(true);if(lit)await new Promise(r=>setTimeout(r,700));else{torchOK=false;$('#cam-torch').hidden=true;$('#cam-msg').textContent='Este dispositivo no permite usar el flash desde la app.'}}
+  const w=v.videoWidth,h=v.videoHeight,c=cnv(w,h);c.getContext('2d').drawImage(v,0,0,w,h);if(lit)await torch(false);closeCamera(c)}
+ finally{shooting=false;$('#cam-shot').disabled=false}}
 // esquinas del papel: puntos extremos de la zona clara más grande
 function paperQuad(el,W,H){const sw=Math.min(360,W),sh=Math.max(1,Math.round(H*sw/W)),c0=cnv(sw,sh),x0=ctx2(c0);x0.drawImage(el,0,0,sw,sh);const d=x0.getImageData(0,0,sw,sh).data,N=sw*sh,lum=new Uint8Array(N),hist=new Uint32Array(256);
  for(let i=0;i<N;i++){const v=(d[i*4]*77+d[i*4+1]*150+d[i*4+2]*29)>>8;lum[i]=v;hist[v]++}
@@ -1002,7 +1018,7 @@ $('#f-shop').addEventListener('input',()=>mark('shop'));$('#f-note').addEventLis
 $('#f-date').addEventListener('change',()=>{mark('date');rChips();if(FM.mode==='split')rSplit();validate()});
 $('#f-split').addEventListener('change',e=>{const s=e.target.closest('.sp-e');if(s){FM.splits[+s.closest('.sp').dataset.i].e=s.value||null;mark('env');validate()}});
 $('#f-split').addEventListener('input',e=>{const s=e.target.closest('.sp-c');if(s){const v=parseAmt(s.value);FM.splits[+s.closest('.sp').dataset.i].c=v>0?v:0;mark('env');validate()}});
-$('#fab-cam').onclick=takePhoto;$('#cam-shot').onclick=shoot;$('#cam-x').onclick=()=>closeCamera(null);$('#cam-torch').onclick=()=>setTorch(!torchOn);
+$('#fab-cam').onclick=takePhoto;$('#cam-shot').onclick=shoot;$('#cam-x').onclick=()=>closeCamera(null);$('#cam-torch').onclick=()=>setFlash(!flashOn);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&camStream)closeCamera(null)});
 $('#cr-ok').onclick=()=>finishCrop('ok');$('#cr-x').onclick=()=>finishCrop('cancel');$('#cr-redo').onclick=()=>finishCrop($('#cr-redo').textContent==='Repetir foto'?'retake':'cancel');
 $('#cr-all').onclick=()=>{if(!CR)return;CR.q=CR.full.map(p=>p.slice());drawCrop()};

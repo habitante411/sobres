@@ -511,7 +511,7 @@ function rSobres(){const st=stats(S.sel),isCur=S.sel===CUR,h=$('#hero');
  $('#envhead').textContent=isCur?'Sobres del mes':'Sobres de '+mLow(S.sel);
  $('#envs').innerHTML=st.rows.map(r=>{const p=r.b?r.g/r.b:(r.g?2:0),over=r.g>r.b;const w=Math.min(100,p*100);
   const right=over?`<span class="lf neg">−${eur(r.g-r.b)}</span>`:`<span class="lf">${eur(r.d)}</span>`;
-  const st2=over?'<span class="neg">Te has pasado</span>':p>=.8?`<span class="warn">${Math.round(p*100)} % usado</span>`:(isCur?'<span>Disponible</span>':'<span class="pos">Ahorrado</span>');
+  let pc=Math.round(p*100);if(!over&&pc>99&&r.g<r.b)pc=99;const st2=!r.b?'<span class="neg">Sin presupuesto</span>':`<span class="${over?'neg':p>=.8?'warn':''}">${pc} % gastado</span>`;
   return`<button class="row env k${r.e.color??9}" data-env="${esc(r.e.id)}"><span class="t"><span class="dot"></span><span class="nm">${esc(r.e.name)}</span>${right}</span><span class="bar"><i class="${over?'over':''}" style="width:${w}%"></i></span><span class="meta"><span>${eur(r.g)} de ${eur(r.b)}</span>${st2}</span></button>`}).join('')}
 
 function match(x,q){if(!q)return true;const hay=norm([x.merchant,x.note,(x.splits||[]).map(s=>envName(s.e)).join(' '),nameOf(x.userId),num(x.totalC),eur(x.totalC),(x.totalC/100).toFixed(2)].join(' '));return q.split(/\s+/).every(w=>hay.includes(w))}

@@ -82,6 +82,12 @@ h2{font-size:20px;line-height:1.2;font-weight:700;margin:0 0 4px}
 .bar{display:block;height:8px;border-radius:4px;background:var(--fill);margin:9px 0 6px;overflow:hidden}
 .bar i{display:block;height:100%;border-radius:0 4px 4px 0;background:var(--c)}
 .bar i.over{background:var(--neg)}
+.env .pc{font-weight:600}
+.env.lv1{background:light-dark(#ffe4c4,#4d2e0b)}
+.env.lv2{background:light-dark(#ffd6d2,#521a16)}
+.env.lv1 .meta,.env.lv2 .meta{color:var(--ink)}
+.env.lv1 .bar,.env.lv2 .bar{background:light-dark(rgba(0,0,0,.09),rgba(255,255,255,.14))}
+.env.lv1+.row::before,.env.lv2+.row::before,.row+.env.lv1::before,.row+.env.lv2::before{border-top-color:transparent}
 .meta{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--ink2);font-variant-numeric:tabular-nums}
 .empty{text-align:center;padding:32px 20px;color:var(--ink2);font-size:15px}
 .empty b{display:block;color:var(--ink);font-size:17px;margin-bottom:4px}
@@ -511,8 +517,8 @@ function rSobres(){const st=stats(S.sel),isCur=S.sel===CUR,h=$('#hero');
  $('#envhead').textContent=isCur?'Sobres del mes':'Sobres de '+mLow(S.sel);
  $('#envs').innerHTML=st.rows.map(r=>{const p=r.b?r.g/r.b:(r.g?2:0),over=r.g>r.b;const w=Math.min(100,p*100);
   const right=over?`<span class="lf neg">−${eur(r.g-r.b)}</span>`:`<span class="lf">${eur(r.d)}</span>`;
-  let pc=Math.round(p*100);if(!over&&pc>99&&r.g<r.b)pc=99;const st2=!r.b?'<span class="neg">Sin presupuesto</span>':`<span class="${over?'neg':p>=.8?'warn':''}">${pc} % gastado</span>`;
-  return`<button class="row env k${r.e.color??9}" data-env="${esc(r.e.id)}"><span class="t"><span class="dot"></span><span class="nm">${esc(r.e.name)}</span>${right}</span><span class="bar"><i class="${over?'over':''}" style="width:${w}%"></i></span><span class="meta"><span>${eur(r.g)} de ${eur(r.b)}</span>${st2}</span></button>`}).join('')}
+  let pc=Math.round(p*100);if(!over&&pc>99&&r.g<r.b)pc=99;const lv=r.b&&p>=.9?' lv2':r.b&&p>=.8?' lv1':'';const st2=!r.b?'<span class="neg">Sin presupuesto</span>':`<span class="pc${lv?'':over?' neg':''}">${pc} % gastado</span>`;
+  return`<button class="row env k${r.e.color??9}${lv}" data-env="${esc(r.e.id)}"><span class="t"><span class="dot"></span><span class="nm">${esc(r.e.name)}</span>${right}</span><span class="bar"><i class="${over?'over':''}" style="width:${w}%"></i></span><span class="meta"><span>${eur(r.g)} de ${eur(r.b)}</span>${st2}</span></button>`}).join('')}
 
 function match(x,q){if(!q)return true;const hay=norm([x.merchant,x.note,(x.splits||[]).map(s=>envName(s.e)).join(' '),nameOf(x.userId),num(x.totalC),eur(x.totalC),(x.totalC/100).toFixed(2)].join(' '));return q.split(/\s+/).every(w=>hay.includes(w))}
 const sortX=(a,b)=>String(b.date).localeCompare(String(a.date))||(b.createdAt||0)-(a.createdAt||0);
